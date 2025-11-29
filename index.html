@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>送给特别的你</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #000; /* 背景黑色，衬托红色爱心 */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        canvas {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // 初始化场景、相机和渲染器
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.body.appendChild(renderer.domElement);
+
+        // 创建爱心形状路径
+        const heartShape = new THREE.Shape();
+        heartShape.moveTo(25, 25);
+        heartShape.bezierCurveTo(25, 25, 20, 0, 0, 0);
+        heartShape.bezierCurveTo(-30, 0, -30, 35, -30, 35);
+        heartShape.bezierCurveTo(-30, 55, -10, 77, 25, 95);
+        heartShape.bezierCurveTo(60, 77, 80, 55, 80, 35);
+        heartShape.bezierCurveTo(80, 35, 80, 0, 50, 0);
+        heartShape.bezierCurveTo(35, 0, 25, 25, 25, 25);
+
+        // 拉伸爱心使其变成 3D 几何体
+        const extrudeSettings = {
+            depth: 8,           // 爱心的厚度
+            bevelEnabled: true, 
+            bevelSegments: 2, 
+            steps: 2, 
+            bevelSize: 1, 
+            bevelThickness: 1 
+        };
+        const geometry = new THREE.ExtrudeGeometry(heartShape, extrudeSettings);
+
+        // 材质：红色，发光
+        const material = new THREE.MeshPhongMaterial({ 
+            color: 0xff0000, 
+            shininess: 100,
+            specular: 0xffffff
+        });
+
+        const heart = new THREE.Mesh(geometry, material);
+        
+        // 调整爱心位置和中心点，使其居中旋转
+        geometry.center(); 
+        
+        // 稍微倒置一下，让爱心尖角朝下
+        heart.rotation.z = Math.PI; 
+        heart.scale.set(0.15, 0.15, 0.15); // 调整大小以适应手机屏幕
+        scene.add(heart);
+
+        // 添加灯光
+        const pointLight = new THREE.PointLight(0xffffff, 1, 100);
+        pointLight.position.set(10, 10, 10);
+        scene.add(pointLight);
+        
+        const ambientLight = new THREE.AmbientLight(0x404040, 1.5); // 柔和的环境光
+        scene.add(ambientLight);
+
+        camera.position.z = 30;
+
+        // 动画循环
+        function animate() {
+            requestAnimationFrame(animate);
+
+            // 旋转动画
+            heart.rotation.y += 0.01; 
+            
+            // 简单的呼吸跳动效果 (缩放)
+            const time = Date.now() * 0.002;
+            const scale = 0.15 + Math.sin(time) * 0.005; 
+            heart.scale.set(scale, scale, scale);
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        // 监听窗口大小变化（横竖屏切换）
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
